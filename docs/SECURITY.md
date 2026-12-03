@@ -6,6 +6,8 @@ This page describes what the code enforces today. Anything not listed here is no
 
 A skill's content never grants permission. Instructions, `permissions` fields or any other text inside a skill are data. What an actor may do comes only from the runtime policy in `core/policy_engine/permissions.py` (`RUNTIME_POLICY`). The `agent_roles.permissions` column in the database is descriptive and is not read for authorization.
 
+SKILL.md export (`engines/skill_compiler`) never writes the specification's experimental `allowed-tools` field, and the validator rejects files that contain it: a skill folder cannot carry tool permissions into or out of EVOLVEX.
+
 ## Actors
 
 | Actor kind | Who | May do |

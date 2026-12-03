@@ -128,6 +128,7 @@ class SkillVersion(Base):
     skill_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("skills.id", ondelete="RESTRICT"))
     version: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(Text, server_default=SkillStatus.DISCOVERED.value)
+    description: Mapped[str | None] = mapped_column(Text)
     instructions: Mapped[str] = mapped_column(Text, server_default="SKILL.md")
     knowledge_refs: Mapped[list[Any]] = mapped_column(server_default=EMPTY_LIST)
     source_refs: Mapped[list[Any]] = mapped_column(server_default=EMPTY_LIST)

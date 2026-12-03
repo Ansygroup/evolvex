@@ -38,6 +38,7 @@ def _record(skill: Skill, version: SkillVersion) -> SkillRecord:
         domain=skill.domain,
         version=version.version,
         status=SkillStatus(version.status),
+        description=version.description,
         knowledge_refs=version.knowledge_refs,
         source_refs=version.source_refs,
         instructions=version.instructions,
