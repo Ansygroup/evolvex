@@ -66,7 +66,7 @@ docker compose down -v     # stop and delete the volumes
 
 ## Dashboard (read-only)
 
-`apps/dashboard` is a small Next.js app. This first part has one page, System health; the skill pages follow in the next pull request. It only reads from the API. Requires Node.js 20.9 or newer.
+`apps/dashboard` is a small Next.js app with three pages: System health, Skills (search and paging) and a skill detail page (versions, status, listed benchmarks, assets, requested permissions). It only reads from the API; there is no promote or test button. Requires Node.js 20.9 or newer.
 
 ```bash
 cd apps/dashboard
@@ -76,7 +76,7 @@ npm run build
 EVOLVEX_API_URL=http://127.0.0.1:8000 npm start
 ```
 
-Then open `http://127.0.0.1:3000`. `EVOLVEX_API_URL` defaults to `http://127.0.0.1:8000`; the page calls the API from the dashboard server, so the browser only ever talks to the dashboard itself (its Content-Security-Policy sets `connect-src 'self'`). The scripts bind to `127.0.0.1` and turn Next.js telemetry off. No web fonts, analytics or CDN files are loaded. When the API is down, the page says so instead of showing empty data. The dashboard is not part of Docker Compose yet.
+Then open `http://127.0.0.1:3000`. `EVOLVEX_API_URL` defaults to `http://127.0.0.1:8000`; the pages call the API from the dashboard server, so the browser only ever talks to the dashboard itself (its Content-Security-Policy sets `connect-src 'self'`). The scripts bind to `127.0.0.1` and turn Next.js telemetry off. No web fonts, analytics or CDN files are loaded. When the API is down or the database is not set, the pages say so instead of showing empty data. The dashboard is not part of Docker Compose yet.
 
 `tests/unit/test_dashboard.py` checks the dashboard statically (exact version pins, lockfile from the npm registry only, telemetry off, loopback binding, no outbound URLs, read-only, security headers); it does not need Node.js.
 
