@@ -6,7 +6,8 @@ from core.config import Settings
 
 
 def _client(**overrides: str) -> TestClient:
-    settings = Settings.model_validate(overrides)
+    unset: dict[str, str | None] = {"database_url": None, "redis_url": None}
+    settings = Settings.model_validate({**unset, **overrides})
     return TestClient(create_app(settings))
 
 
@@ -26,13 +27,14 @@ def test_health_reports_api_ok_and_nothing_else_faked() -> None:
     }
 
 
-def test_health_never_claims_ok_for_configured_but_unchecked_services() -> None:
+def test_health_reports_unreachable_database_and_unchecked_cache() -> None:
     client = _client(
-        database_url="postgresql://evolvex@localhost:5432/evolvex",
+        database_url="postgresql://evolvex@db.invalid:5432/evolvex",
         redis_url="redis://localhost:6379/0",
     )
     body = client.get("/system/health").json()
-    assert body["components"]["database"] == "configured_unchecked"
+    assert body["status"] == "degraded"
+    assert body["components"]["database"] == "unreachable"
     assert body["components"]["cache"] == "configured_unchecked"
 
 
