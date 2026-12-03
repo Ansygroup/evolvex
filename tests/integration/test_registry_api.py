@@ -131,3 +131,46 @@ def test_research_queue_has_a_hard_limit(client: TestClient, migrated: Engine) -
         )
     refused = client.post("/research/start", json={"goal": "one more", "requested_by": "d"})
     assert refused.status_code == 409
+
+
+def _versions(engine: Engine, skill_id: str, versions: list[tuple[str, str]]) -> None:
+    with engine.begin() as connection:
+        skill: uuid.UUID = connection.execute(
+            text(
+                "INSERT INTO skills (skill_id, name, domain) "
+                "VALUES (:s, :s, 'motion-design') RETURNING id"
+            ),
+            {"s": skill_id},
+        ).scalar_one()
+        for version, status in versions:
+            connection.execute(
+                text("INSERT INTO skill_versions (skill_id, version, status) VALUES (:k, :v, :st)"),
+                {"k": skill, "v": version, "st": status},
+            )
+
+
+def test_skills_are_read_only_and_report_active_or_latest(
+    client: TestClient, migrated: Engine
+) -> None:
+    _versions(
+        migrated,
+        "motion.parallax-scrolling",
+        [("1.0.0", "active"), ("1.10.0", "candidate"), ("1.2.0", "testing")],
+    )
+    _versions(migrated, "motion.camera-orbit", [("0.1.0", "discovered")])
+    detail = client.get("/skills/motion.parallax-scrolling").json()
+    assert detail["current_reason"] == "active"
+    assert detail["current"]["version"] == "1.0.0"
+    assert detail["current"]["provenance"] == {"verified": False, "license_status": "unreviewed"}
+    assert detail["current"]["quality"] == {"score": 0, "last_evaluated_at": None}
+    assert [v["version"] for v in detail["versions"]] == ["1.10.0", "1.2.0", "1.0.0"]
+    latest = client.get("/skills/motion.camera-orbit").json()
+    assert (latest["current_reason"], latest["current"]["status"]) == ("latest", "discovered")
+    assert client.get("/skills/motion.unknown").status_code == 404
+    assert client.get("/skills/Not A Skill").status_code == 422
+    active_only = client.get("/skills/search", params={"status": "active"}).json()
+    assert [s["skill_id"] for s in active_only["items"]] == ["motion.parallax-scrolling"]
+    assert active_only["items"][0]["latest_version"] == "1.10.0"
+    assert client.get("/skills/search", params={"q": "orbit"}).json()["total"] == 1
+    assert client.post("/skills/motion.camera-orbit", json={"status": "active"}).status_code == 405
+    assert _audit(migrated) == []

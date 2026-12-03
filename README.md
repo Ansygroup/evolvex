@@ -10,7 +10,7 @@ Nothing autonomous exists yet. This repository currently contains:
 
 - a Python package with a FastAPI app factory (`apps/api`)
 - settings loaded from environment variables (`core/config`)
-- `GET /system/health` and the first registry API (see [docs/API.md](docs/API.md)): register and search sources (metadata only, nothing is downloaded) and queue research tasks (nothing runs them yet)
+- `GET /system/health` and the first registry API (see [docs/API.md](docs/API.md)): register and search sources (metadata only, nothing is downloaded), read skills and their versions, and queue research tasks (nothing runs them yet)
 - the first data model (`core/db`) with Alembic migrations (`infrastructure/migrations`): sources, knowledge items with provenance, embeddings (pgvector), skills and skill versions, benchmarks, research tasks, approvals, an append-only audit log, and the 14 agent roles
 - unit tests, plus integration tests that run when `EVOLVEX_DATABASE_URL` points at PostgreSQL with pgvector
 

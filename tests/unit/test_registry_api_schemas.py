@@ -5,6 +5,7 @@ from pydantic import ValidationError
 from apps.api import create_app
 from core.config import Settings
 from core.planning.schemas import ResearchBudget, ResearchStart
+from registries.skills.service import semver_key
 from registries.sources.schemas import SourceIngest
 from registries.sources.service import like_pattern
 
@@ -12,6 +13,8 @@ ROUTES = {
     ("GET", "/system/health"),
     ("POST", "/sources/ingest"),
     ("GET", "/sources/search"),
+    ("GET", "/skills/search"),
+    ("GET", "/skills/{skill_id}"),
     ("POST", "/research/start"),
     ("GET", "/research/tasks"),
 }
@@ -43,7 +46,9 @@ def test_research_budget_and_depth_cannot_be_set_freely() -> None:
     assert start.budget.max_sources == 20
 
 
-def test_like_escaping() -> None:
+def test_semver_ordering_and_like_escaping() -> None:
+    ordered = sorted(["1.0.0", "1.10.0", "1.2.0", "1.10.0-rc.1"], key=semver_key, reverse=True)
+    assert ordered == ["1.10.0", "1.10.0-rc.1", "1.2.0", "1.0.0"]
     assert like_pattern("50%_a\\b") == "%50\\%\\_a\\\\b%"
 
 
@@ -59,4 +64,4 @@ def test_routes_say_plainly_when_no_database_is_configured() -> None:
     response = client.get("/sources/search")
     assert response.status_code == 503
     assert response.json() == {"detail": "database is not configured"}
-    assert client.get("/research/start").status_code == 405
+    assert client.post("/skills/motion.parallax-scrolling").status_code == 405
