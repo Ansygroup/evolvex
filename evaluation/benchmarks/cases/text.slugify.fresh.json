@@ -1,0 +1,111 @@
+{
+  "benchmark_key": "text.slugify.fresh",
+  "case_set_version": "1.0.0",
+  "skill_id": "text.slugify",
+  "domain": "text",
+  "name": "Slugify: fresh cases",
+  "description": "Fresh cases written from the five rules in the text-slugify SKILL.md only, after the held-out run and before any fix, without reading or running any slugify version: file names, symbols, accented and unaccented Latin letters, Hebrew and Arabic marks, Persian digits, Japanese voiced marks, compatibility forms and invisible characters.",
+  "match": "exact",
+  "cases": [
+    {
+      "id": "cpp-csharp",
+      "input": "C++ & C# Guide",
+      "expected": "c-c-guide"
+    },
+    {
+      "id": "file-name-copy",
+      "input": "file_name - copy (2).txt",
+      "expected": "file-name-copy-2-txt"
+    },
+    {
+      "id": "dunder-file",
+      "input": "__init__.py",
+      "expected": "init-py"
+    },
+    {
+      "id": "date-em-dash",
+      "input": "2026_12_03 — Notes",
+      "expected": "2026-12-03-notes"
+    },
+    {
+      "id": "german-umlauts",
+      "input": "Ärger über Öl",
+      "expected": "arger-uber-ol"
+    },
+    {
+      "id": "french-desserts",
+      "input": "Crème Brûlée",
+      "expected": "creme-brulee"
+    },
+    {
+      "id": "nordic-letters",
+      "input": "Ærø Ålesund",
+      "expected": "ærø-alesund"
+    },
+    {
+      "id": "hebrew-niqqud",
+      "input": "ש\u05b8\u05c1לו\u05b9ם עו\u05b9ל\u05b8ם",
+      "expected": "שלום-עולם"
+    },
+    {
+      "id": "katakana-voiced-mark",
+      "input": "ガイド",
+      "expected": "カイト"
+    },
+    {
+      "id": "arabic-hamza-tanwin-punctuation",
+      "input": "أولا\u064b، ثانيا\u064b؛ ثالثا\u064b",
+      "expected": "اولا-ثانيا-ثالثا"
+    },
+    {
+      "id": "arabic-madda-mixed-digits",
+      "input": "سورة ٢ - آية 255",
+      "expected": "سورة-٢-اية-255"
+    },
+    {
+      "id": "persian-digits",
+      "input": "سال ۱۴۰۳",
+      "expected": "سال-۱۴۰۳"
+    },
+    {
+      "id": "math-bold",
+      "input": "𝐁𝐨𝐥𝐝 Text",
+      "expected": "bold-text"
+    },
+    {
+      "id": "circled-digits",
+      "input": "Step ① and ②",
+      "expected": "step-1-and-2"
+    },
+    {
+      "id": "modifier-letters",
+      "input": "1ˢᵗ place",
+      "expected": "1st-place"
+    },
+    {
+      "id": "hashtag-mention",
+      "input": "#AI @OpenSource",
+      "expected": "ai-opensource"
+    },
+    {
+      "id": "crlf-blank-lines",
+      "input": "Line one\r\n\r\nLine two",
+      "expected": "line-one-line-two"
+    },
+    {
+      "id": "bom-prefix",
+      "input": "\ufeffTitle",
+      "expected": "title"
+    },
+    {
+      "id": "soft-hyphen",
+      "input": "co\u00adoperate",
+      "expected": "co-operate"
+    },
+    {
+      "id": "keycap-emoji",
+      "input": "1\ufe0f⃣ Intro",
+      "expected": "1-intro"
+    }
+  ]
+}
