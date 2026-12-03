@@ -52,5 +52,7 @@ jobs:
         run: ruff format --check .
       - name: Mypy
         run: mypy
+      - name: Migrations
+        run: alembic upgrade head && alembic check && alembic downgrade base && alembic upgrade head
       - name: Pytest
         run: pytest -rs
