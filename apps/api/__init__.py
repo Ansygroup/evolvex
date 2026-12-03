@@ -1,0 +1,5 @@
+"""EVOLVEX HTTP API."""
+
+from apps.api.main import create_app
+
+__all__ = ["create_app"]
