@@ -40,6 +40,11 @@ Turn a title or a short phrase into a URL slug.
 Benchmark `text.slugify.core` 1.0.0 (14 fixed cases): this version passes 14 of 14; the fixed
 baseline 0.1.0 passes 7 of 14. The cases were written together with this version, so the score
 shows the rules are followed, not how the skill does on independent data.
+
+Benchmark `text.slugify.heldout` 1.0.0 (34 cases written from the rules above only, without
+reading or running this version): this version passes 33 of 34; 0.1.0 passes 8 of 34. The
+failure: an underscore next to another separator gives several dashes (`a - _ . b` gives
+`a---b`), which breaks rule 4. A fix belongs in a later version.
 """
 
 TEXT_SLUGIFY = SkillDocument(
@@ -57,6 +62,10 @@ TEXT_SLUGIFY = SkillDocument(
         "evolvex-runnable-asset": "text.slugify@0.2.0",
         "evolvex-benchmark": (
             "text.slugify.core 1.0.0: 14/14 vs fixed baseline 0.1.0 7/14 (own cases, not held-out)"
+        ),
+        "evolvex-benchmark-heldout": (
+            "text.slugify.heldout 1.0.0: 33/34 vs 0.1.0 8/34 "
+            "(held-out, written from the rules only)"
         ),
     },
 )

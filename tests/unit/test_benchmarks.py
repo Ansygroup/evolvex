@@ -59,3 +59,42 @@ def test_only_allowlisted_assets_run() -> None:
         assets.resolve([{"kind": "builtin", "entry": "text.slugify@9.9.9"}])
     entry, _ = assets.resolve([{"kind": "builtin", "entry": "text.slugify@0.2.0"}])
     assert entry == "text.slugify@0.2.0"
+
+
+HELDOUT = "text.slugify.heldout"
+
+
+def test_heldout_file_is_pinned_and_separate() -> None:
+    held = cases.load(HELDOUT)
+    core = cases.load("text.slugify.core")
+    assert held.sha256 == cases.PINNED[HELDOUT]
+    assert (held.version, held.skill_id, len(held.cases)) == ("1.0.0", "text.slugify", 34)
+    assert {case.input for case in held.cases} & {case.input for case in core.cases} == {""}
+
+
+def test_changed_heldout_file_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    doc = json.loads((cases.CASES_DIR / f"{HELDOUT}.json").read_text(encoding="utf-8"))
+    doc["cases"][-1]["expected"] = "a---b"
+    (tmp_path / f"{HELDOUT}.json").write_text(json.dumps(doc), encoding="utf-8")
+    monkeypatch.setattr(cases, "CASES_DIR", tmp_path)
+    with pytest.raises(cases.CaseSetError, match="pinned sha256"):
+        cases.load(HELDOUT)
+
+
+def test_heldout_numbers_baseline_and_candidate() -> None:
+    held = cases.load(HELDOUT)
+    baseline = runner.run(held, "text.slugify@0.1.0", assets.slugify_v1)
+    candidate = runner.run(held, "text.slugify@0.2.0", assets.slugify_v2)
+    assert (baseline.passed, baseline.total) == (8, 34)
+    assert (candidate.passed, candidate.total) == (33, 34)
+    assert [case.case_id for case in candidate.cases if not case.passed] == ["mixed-separators"]
+
+
+def test_offline_command_runs_each_pinned_benchmark(capsys: pytest.CaptureFixture[str]) -> None:
+    from evaluation.benchmarks import __main__ as cli
+
+    assert cli.main([]) == 0
+    out = capsys.readouterr().out
+    assert "text.slugify.core 1.0.0" in out and f"{HELDOUT} 1.0.0" in out
+    assert "text.slugify@0.2.0: 33/34 passed (97.1%); failed: mixed-separators" in out
+    assert cli.main(["nothing.here"]) == 2

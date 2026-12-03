@@ -1,0 +1,181 @@
+{
+  "benchmark_key": "text.slugify.heldout",
+  "case_set_version": "1.0.0",
+  "skill_id": "text.slugify",
+  "domain": "text",
+  "name": "Slugify: held-out cases",
+  "description": "Held-out cases written from the five rules in the text-slugify SKILL.md only, without reading or running any slugify version: mixed scripts, Arabic marks and digits, emoji, compatibility forms, invisible characters and long input.",
+  "match": "exact",
+  "cases": [
+    {
+      "id": "empty",
+      "input": "",
+      "expected": ""
+    },
+    {
+      "id": "whitespace-only",
+      "input": "   \t \n  ",
+      "expected": ""
+    },
+    {
+      "id": "punctuation-only",
+      "input": "!!! ... ??? ---",
+      "expected": ""
+    },
+    {
+      "id": "emoji-only",
+      "input": "🎉🎉",
+      "expected": ""
+    },
+    {
+      "id": "emoji-between-words",
+      "input": "I ❤ Python",
+      "expected": "i-python"
+    },
+    {
+      "id": "emoji-at-edges",
+      "input": "🔥Hot Deals🔥",
+      "expected": "hot-deals"
+    },
+    {
+      "id": "url",
+      "input": "https://example.com/path?q=1",
+      "expected": "https-example-com-path-q-1"
+    },
+    {
+      "id": "ascii-apostrophe",
+      "input": "Don't Stop",
+      "expected": "don-t-stop"
+    },
+    {
+      "id": "curly-apostrophe",
+      "input": "It’s Here",
+      "expected": "it-s-here"
+    },
+    {
+      "id": "underscores",
+      "input": "snake_case_name",
+      "expected": "snake-case-name"
+    },
+    {
+      "id": "mixed-separators",
+      "input": "a - _ . b",
+      "expected": "a-b"
+    },
+    {
+      "id": "nbsp",
+      "input": "a\u00a0b",
+      "expected": "a-b"
+    },
+    {
+      "id": "zero-width-space",
+      "input": "foo\u200bbar",
+      "expected": "foo-bar"
+    },
+    {
+      "id": "bidi-marks-at-edges",
+      "input": "\u200fمرحبا\u200f",
+      "expected": "مرحبا"
+    },
+    {
+      "id": "bidi-override-inside",
+      "input": "abc\u202edef\u202c",
+      "expected": "abc-def"
+    },
+    {
+      "id": "arabic-with-harakat",
+      "input": "م\u064eر\u0652ح\u064eب\u064bا",
+      "expected": "مرحبا"
+    },
+    {
+      "id": "arabic-indic-digits",
+      "input": "الجزء ٣",
+      "expected": "الجزء-٣"
+    },
+    {
+      "id": "arabic-question-mark",
+      "input": "كيف حالك؟",
+      "expected": "كيف-حالك"
+    },
+    {
+      "id": "arabic-lam-alef-ligature",
+      "input": "ﻻ",
+      "expected": "لا"
+    },
+    {
+      "id": "mixed-latin-arabic-digits",
+      "input": "Hello مرحبا 123",
+      "expected": "hello-مرحبا-123"
+    },
+    {
+      "id": "cyrillic",
+      "input": "Привет Мир",
+      "expected": "привет-мир"
+    },
+    {
+      "id": "greek-tonos",
+      "input": "Ωμέγα",
+      "expected": "ωμεγα"
+    },
+    {
+      "id": "cjk",
+      "input": "東京 大学",
+      "expected": "東京-大学"
+    },
+    {
+      "id": "fullwidth",
+      "input": "ＡＢＣ１２３",
+      "expected": "abc123"
+    },
+    {
+      "id": "decomposed-accent",
+      "input": "e\u0301te\u0301",
+      "expected": "ete"
+    },
+    {
+      "id": "dotted-capital-i",
+      "input": "İstanbul",
+      "expected": "istanbul"
+    },
+    {
+      "id": "letter-without-decomposition",
+      "input": "Đà Nẵng",
+      "expected": "đa-nang"
+    },
+    {
+      "id": "fi-ligature",
+      "input": "ﬁle name",
+      "expected": "file-name"
+    },
+    {
+      "id": "sharp-s",
+      "input": "Straße",
+      "expected": "straße"
+    },
+    {
+      "id": "superscript-digit",
+      "input": "x² + y²",
+      "expected": "x2-y2"
+    },
+    {
+      "id": "vulgar-fraction",
+      "input": "½ cup",
+      "expected": "1-2-cup"
+    },
+    {
+      "id": "roman-numeral-sign",
+      "input": "Chapter Ⅻ",
+      "expected": "chapter-xii"
+    },
+    {
+      "id": "persian-zwnj",
+      "input": "می\u200cخواهم",
+      "expected": "می-خواهم"
+    },
+    {
+      "id": "long-input",
+      "input": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word ",
+      "expected": "word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word-word"
+    }
+  ]
+}
