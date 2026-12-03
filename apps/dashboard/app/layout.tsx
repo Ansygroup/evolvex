@@ -25,6 +25,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <li>
                   <Link href="/">System health</Link>
                 </li>
+                <li>
+                  <Link href="/skills">Skills</Link>
+                </li>
               </ul>
             </nav>
             <span className="phase">Phase 0 · read-only</span>
