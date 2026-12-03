@@ -1,6 +1,22 @@
 # Third-party software
 
-Runtime dependencies added from slice 6 on, with the licence each package declares in its published metadata (read from the installed packages, versions as resolved on 2026-12-03). Earlier dependencies (FastAPI, Pydantic, SQLAlchemy, Alembic, psycopg, pgvector, uvicorn) are listed in `pyproject.toml`; a full table will be added with the skill format slice.
+Runtime dependencies, with the licence each package declares in its published metadata (read from the installed packages, versions as resolved on 2026-12-03).
+
+## Core dependencies (slices 1 to 5)
+
+| Package | Version seen | Licence | Why |
+| --- | --- | --- | --- |
+| fastapi | 0.165.1 | MIT | API framework |
+| starlette | 1.10.0 | BSD-3-Clause | Installed by FastAPI |
+| pydantic | 2.14.4 | MIT | Schemas and validation |
+| pydantic-settings | 2.16.4 | MIT | Settings from environment variables |
+| uvicorn | 0.55.0 | BSD-3-Clause | ASGI server |
+| SQLAlchemy | 2.1.9 | MIT | Database access |
+| alembic | 1.20.1 | MIT | Migrations |
+| psycopg, psycopg-binary | 3.3.9 | LGPL-3.0-only | PostgreSQL driver, used unmodified as a library |
+| pgvector (pgvector-python) | 0.5.1 | MIT | Vector column type |
+
+## Worker dependencies (slice 6)
 
 | Package | Version seen | Licence | Why |
 | --- | --- | --- | --- |
@@ -19,3 +35,8 @@ Runtime dependencies added from slice 6 on, with the licence each package declar
 Redis itself is a separate server, not shipped in this repository; it runs as a CI service (`redis:7`) and later in Docker Compose.
 
 Dramatiq was not used (owner decision 2026-12-03, licence ambiguity).
+
+## Formats and specifications
+
+- Agent Skills specification, agentskills.io (spec repository `agentskills/agentskills`, read 2026-12-03 at commit `83021e2b`; code Apache-2.0, documentation CC-BY-4.0). The SKILL.md exporter and validator in `engines/skill_compiler/` are written from the specification's rules; no code or text was copied, and the reference validator (`skills-ref`) is not used.
+- AgentSkillOS (arXiv:2603.02176) and Book-to-Skill (virgiliojr94/book-to-skill, MIT) were read for ideas only; nothing from either is used in this repository.

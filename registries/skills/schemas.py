@@ -24,6 +24,7 @@ class SkillRecord(BaseModel):
     domain: str
     version: str
     status: SkillStatus
+    description: str | None = None
     knowledge_refs: list[Any]
     source_refs: list[Any]
     instructions: str

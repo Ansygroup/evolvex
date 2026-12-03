@@ -14,6 +14,7 @@ Nothing autonomous exists yet. This repository currently contains:
 - the first data model (`core/db`) with Alembic migrations (`infrastructure/migrations`): sources, knowledge items with provenance, embeddings (pgvector), skills and skill versions, benchmarks, research tasks, approvals, an append-only audit log, and the 14 agent roles
 - the policy engine (`core/policy_engine`): the skill state machine, runtime permissions per actor, and promotion gates, backed by database triggers; promotion to active is refused while the security review gate is `not_built` (see [docs/SECURITY.md](docs/SECURITY.md))
 - a Celery worker (`apps/worker`, Redis broker) and an event bus (`core/event_bus`) that writes every event to the audit log; evolution cycles with job states and loop guards (`core/orchestration`, see [docs/SECURITY.md](docs/SECURITY.md)); the cycle step is a stub until the research engine exists
+- a skill compiler (`engines/skill_compiler`): exports a skill version as an Agent Skills `SKILL.md` folder and validates such folders with a standard-library-only checker; one example skill, `text-slugify` (see below)
 - unit tests, plus integration tests that run when `EVOLVEX_DATABASE_URL` points at PostgreSQL with pgvector
 
 `/system/health` reports `api: ok` and reports every other component honestly: `not_configured` when no connection setting is given, `configured_unchecked` when a setting is given but nothing checks it yet, and `not_built` for parts that do not exist yet. The database is checked with a real connection: `ok` or `unreachable` (overall status `degraded`). It never reports `ok` for a service it has not checked, and never returns connection strings.
@@ -62,6 +63,18 @@ pytest
 ```
 
 CI runs the same checks on every pull request once `.github/workflows/ci.yml` is on `main`.
+
+## Skill format
+
+Each exported skill is one folder named after the skill with a `SKILL.md` inside, following the Agent Skills specification (pinned in [THIRD_PARTY.md](THIRD_PARTY.md)). The registry id `text.slugify` becomes the name `text-slugify`; the original id is kept in `metadata`.
+
+```bash
+python -m engines.skill_compiler export --example text.slugify --out exported
+python -m engines.skill_compiler export --skill text.slugify --version 0.2.0 --out exported
+python -m engines.skill_compiler validate exported
+```
+
+The second form reads the registry and needs `EVOLVEX_DATABASE_URL`. Export never overwrites an existing folder and never writes `allowed-tools`. The validator reads only the frontmatter shape the exporter writes (double-quoted values, one-level `metadata` map); it is not a general YAML parser and reports anything else as unsupported. The committed example is `engines/skill_compiler/examples/text-slugify/SKILL.md`.
 
 ## Layout
 
