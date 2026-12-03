@@ -63,4 +63,4 @@ def test_settings_defaults_bind_to_loopback(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def test_unknown_routes_are_404() -> None:
-    assert _client().get("/research/start").status_code == 404
+    assert _client().post("/evolution/cycle").status_code == 404
