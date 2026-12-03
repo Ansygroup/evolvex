@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     api_port: int = 8000
     database_url: SecretStr | None = None
     redis_url: SecretStr | None = None
+    worker_eager: bool = False
 
     @field_validator("database_url", "redis_url", mode="before")
     @classmethod

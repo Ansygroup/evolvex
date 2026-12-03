@@ -22,7 +22,7 @@ def test_health_reports_api_ok_and_nothing_else_faked() -> None:
         "api": "ok",
         "database": "not_configured",
         "cache": "not_configured",
-        "workers": "not_built",
+        "workers": "not_configured",
         "knowledge_graph": "not_built",
     }
 
@@ -63,4 +63,4 @@ def test_settings_defaults_bind_to_loopback(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def test_unknown_routes_are_404() -> None:
-    assert _client().post("/evolution/cycle").status_code == 404
+    assert _client().post("/knowledge/extract").status_code == 404

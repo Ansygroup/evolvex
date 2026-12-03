@@ -13,6 +13,7 @@ Nothing autonomous exists yet. This repository currently contains:
 - `GET /system/health` and the first registry API (see [docs/API.md](docs/API.md)): register and search sources (metadata only, nothing is downloaded), read skills and their versions, and queue research tasks (nothing runs them yet)
 - the first data model (`core/db`) with Alembic migrations (`infrastructure/migrations`): sources, knowledge items with provenance, embeddings (pgvector), skills and skill versions, benchmarks, research tasks, approvals, an append-only audit log, and the 14 agent roles
 - the policy engine (`core/policy_engine`): the skill state machine, runtime permissions per actor, and promotion gates, backed by database triggers; promotion to active is refused while the security review gate is `not_built` (see [docs/SECURITY.md](docs/SECURITY.md))
+- a Celery worker (`apps/worker`, Redis broker) and an event bus (`core/event_bus`) that writes every event to the audit log; evolution cycles with job states and loop guards (`core/orchestration`, see [docs/SECURITY.md](docs/SECURITY.md)); the cycle step is a stub until the research engine exists
 - unit tests, plus integration tests that run when `EVOLVEX_DATABASE_URL` points at PostgreSQL with pgvector
 
 `/system/health` reports `api: ok` and reports every other component honestly: `not_configured` when no connection setting is given, `configured_unchecked` when a setting is given but nothing checks it yet, and `not_built` for parts that do not exist yet. The database is checked with a real connection: `ok` or `unreachable` (overall status `degraded`). It never reports `ok` for a service it has not checked, and never returns connection strings.
@@ -32,6 +33,12 @@ uvicorn apps.api.main:app --host 127.0.0.1 --port 8000
 ```
 
 Then open `http://127.0.0.1:8000/system/health`.
+
+Worker (needs `EVOLVEX_REDIS_URL` and `EVOLVEX_DATABASE_URL`):
+
+```bash
+celery -A apps.worker.main worker --concurrency 1 --loglevel INFO
+```
 
 ## Database
 

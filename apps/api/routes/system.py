@@ -50,7 +50,7 @@ def health(request: Request) -> Health:
             api="ok",
             database=database,
             cache=_configured(settings.redis_url),
-            workers="not_built",
+            workers=_configured(settings.redis_url),
             knowledge_graph="not_built",
         ),
     )
