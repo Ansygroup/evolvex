@@ -56,6 +56,21 @@ These hold even if the API is bypassed and SQL is run directly:
 
 Known limits: the table owner or a superuser can disable triggers, and anyone with direct write access can insert an approval row that claims a human decided it. Separate database roles for the API, workers and migrations come in a later slice. The quarantine-release rule (human only) is enforced in the policy engine, not in the database, because the database does not know who is acting.
 
+## Loop guards (slice 6)
+
+Evolution cycles run on a Celery worker (Redis broker). Every limit below is enforced in code (`core/orchestration/guards.py`) and covered by tests that fail if the check is removed. A tripped guard ends the cycle as `failed` with the guard name and limit in `result`, and writes a `guard.tripped` audit entry.
+
+| Guard | Default | Cap | Where |
+| --- | --- | --- | --- |
+| Iterations per cycle | 10 | 50 | checked before every step; the database also refuses `iterations_used` above `max_iterations` |
+| Wall-clock time per cycle | 300 s | 3600 s | checked before every step; Celery `soft_time_limit` = timeout and `time_limit` = timeout + 30 s on the worker |
+| Research tasks a cycle may queue (budget) | 10 | 100 | checked after every step |
+| Research depth | 5 | - | `POST /research/start` and any step that queues research |
+| Queued research tasks | 100 | - | same |
+| Active cycles | 1 | - | code check plus a unique partial index on `evolution_cycles` |
+
+Limits: the time and iteration checks run between steps, so a single slow step is only stopped by the worker's Celery time limit, and the budget check can be overshot by one step's worth before it trips. The cycle step is a stub (`engine: not_built`) until the research engine exists; it never promotes a skill and never grants a permission. Cycles run as the actor `worker`.
+
 ## Defences still to build
 
-From the architecture doc, not yet implemented: prompt-injection filtering of sources, scanning external skill code, secret-leak checks, tamper-proof test results, and resource limits beyond the research queue caps from slice 3.
+From the architecture doc, not yet implemented: prompt-injection filtering of sources, scanning external skill code, secret-leak checks, tamper-proof test results, and resource limits beyond the research queue caps and the cycle loop guards above.
