@@ -24,6 +24,7 @@ Each slice is one small pull request.
 6. Workers and event bus (Celery with Redis, `core/event_bus`): job lifecycle and loop guards (budget, maximum depth and iterations); `POST /evolution/cycle` stub and `GET /evolution/history`.
 7. Skill format: internal record, SKILL.md export, validator and one example skill; third-party notices.
 8. Docker Compose and Dockerfiles (api, worker, Postgres with pgvector, Redis), plus a compose smoke step in CI.
+   - Local stack in `docker-compose.yml` with `infrastructure/docker/Dockerfile`, checked statically by `tests/unit/test_compose.py`. The compose smoke step in CI is added by hand (the GitHub app cannot write workflow files).
 9. Minimal Next.js dashboard skeleton (health and registry list), kept small: the research loop comes before a large UI.
 
 After slice 9: a Phase 0 verification report against the architecture doc, before Phase 1 starts.

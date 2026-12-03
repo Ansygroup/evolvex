@@ -41,6 +41,29 @@ Worker (needs `EVOLVEX_REDIS_URL` and `EVOLVEX_DATABASE_URL`):
 celery -A apps.worker.main worker --concurrency 1 --loglevel INFO
 ```
 
+## Run locally with Docker Compose
+
+Local development only. Nothing here is meant for a server: the API is published on `127.0.0.1` only, and PostgreSQL and Redis are not published at all.
+
+```bash
+cp .env.example .env
+# edit .env and set EVOLVEX_POSTGRES_PASSWORD to a local password of your choice (letters and digits)
+docker compose config --quiet
+docker compose up --build -d
+docker compose ps
+curl http://127.0.0.1:8000/system/health
+```
+
+The stack has five services: `postgres` (`pgvector/pgvector:pg17`, the same image as CI), `redis` (`redis:7`), `migrate` (runs `alembic upgrade head` once, then exits), `api` and `worker`. The API and the worker start only after the migrations finish successfully. Data lives in the named volumes `evolvex-postgres` and `evolvex-redis`. Compose refuses to start while `EVOLVEX_POSTGRES_PASSWORD` is empty. The app image (`infrastructure/docker/Dockerfile`) runs as a non-root user and contains no `.env` file.
+
+```bash
+docker compose logs -f api worker
+docker compose down        # stop, keep the data
+docker compose down -v     # stop and delete the volumes
+```
+
+`tests/unit/test_compose.py` checks the compose file and the Dockerfile statically (loopback-only ports, required password, healthchecks, pinned images, named volumes, non-root user); it does not need Docker.
+
 ## Database
 
 PostgreSQL 16 or newer with the pgvector extension. Set `EVOLVEX_DATABASE_URL` (for example `postgresql://evolvex@127.0.0.1:5432/evolvex`), then:
