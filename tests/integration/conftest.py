@@ -1,12 +1,12 @@
 import os
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Engine, create_engine, make_url, text
+from sqlalchemy import Connection, Engine, create_engine, make_url, text
 
 from core.db.engine import sqlalchemy_url
 
@@ -53,3 +53,48 @@ def migrated(scratch_url: str) -> Iterator[Engine]:
         yield engine
     finally:
         engine.dispose()
+
+
+WALK = {
+    "researching": ["researching"],
+    "testing": ["testing"],
+    "staging": ["testing", "staging"],
+    "active": ["testing", "staging", "active"],
+    "deprecated": ["testing", "staging", "active", "deprecated"],
+    "quarantined": ["quarantined"],
+}
+
+
+def add_version(connection: Connection, skill: uuid.UUID, version: str, status: str) -> uuid.UUID:
+    start = "candidate" if status in WALK else status
+    version_id: uuid.UUID = connection.execute(
+        text(
+            "INSERT INTO skill_versions (skill_id, version, status) "
+            "VALUES (:s, :v, :st) RETURNING id"
+        ),
+        {"s": skill, "v": version, "st": start},
+    ).scalar_one()
+    for step in WALK.get(status, []):
+        if step == "active":
+            connection.execute(
+                text(
+                    "INSERT INTO approvals (kind, status, subject_type, subject_id, "
+                    "requested_by, requested_by_kind, decided_by, decided_by_kind, decided_at) "
+                    "VALUES ('promotion', 'approved', 'skill_version', :i, "
+                    "'evolution_manager', 'agent', 'reviewer', 'human', now())"
+                ),
+                {"i": str(version_id)},
+            )
+        connection.execute(
+            text("UPDATE skill_versions SET status = :st WHERE id = :i"),
+            {"st": step, "i": version_id},
+        )
+    return version_id
+
+
+AddVersion = Callable[[Connection, uuid.UUID, str, str], uuid.UUID]
+
+
+@pytest.fixture
+def add_skill_version() -> AddVersion:
+    return add_version

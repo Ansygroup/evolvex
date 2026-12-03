@@ -1,5 +1,5 @@
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Any
 
 import pytest
@@ -133,7 +133,12 @@ def test_research_queue_has_a_hard_limit(client: TestClient, migrated: Engine) -
     assert refused.status_code == 409
 
 
-def _versions(engine: Engine, skill_id: str, versions: list[tuple[str, str]]) -> None:
+def _versions(
+    engine: Engine,
+    add: Callable[..., uuid.UUID],
+    skill_id: str,
+    versions: list[tuple[str, str]],
+) -> None:
     with engine.begin() as connection:
         skill: uuid.UUID = connection.execute(
             text(
@@ -143,21 +148,19 @@ def _versions(engine: Engine, skill_id: str, versions: list[tuple[str, str]]) ->
             {"s": skill_id},
         ).scalar_one()
         for version, status in versions:
-            connection.execute(
-                text("INSERT INTO skill_versions (skill_id, version, status) VALUES (:k, :v, :st)"),
-                {"k": skill, "v": version, "st": status},
-            )
+            add(connection, skill, version, status)
 
 
 def test_skills_are_read_only_and_report_active_or_latest(
-    client: TestClient, migrated: Engine
+    client: TestClient, migrated: Engine, add_skill_version: Callable[..., uuid.UUID]
 ) -> None:
     _versions(
         migrated,
+        add_skill_version,
         "motion.parallax-scrolling",
         [("1.0.0", "active"), ("1.10.0", "candidate"), ("1.2.0", "testing")],
     )
-    _versions(migrated, "motion.camera-orbit", [("0.1.0", "discovered")])
+    _versions(migrated, add_skill_version, "motion.camera-orbit", [("0.1.0", "discovered")])
     detail = client.get("/skills/motion.parallax-scrolling").json()
     assert detail["current_reason"] == "active"
     assert detail["current"]["version"] == "1.0.0"

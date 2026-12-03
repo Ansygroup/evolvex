@@ -24,15 +24,20 @@ def test_agent_roles_are_seeded_with_no_tools_or_permissions(migrated: Engine) -
 def test_approvals_cannot_be_self_approved_or_undocumented(migrated: Engine) -> None:
     base = (
         "INSERT INTO approvals (kind, status, subject_type, subject_id, requested_by, "
-        "decided_by, decided_at) VALUES "
+        "requested_by_kind, decided_by, decided_by_kind, decided_at) VALUES "
     )
-    _fails(migrated, base + "('purchase', 'approved', 'book', 'b1', 'director', 'director', now())")
-    _fails(migrated, base + "('purchase', 'approved', 'book', 'b1', 'director', NULL, NULL)")
-    _fails(migrated, base + "('spend', 'pending', 'book', 'b1', 'director', NULL, NULL)")
+    req = "'purchase', 'approved', 'book', 'b1', 'director', 'agent'"
+    _fails(migrated, base + f"({req}, 'director', 'human', now())")
+    _fails(migrated, base + f"({req}, NULL, NULL, NULL)")
+    _fails(migrated, base + f"({req}, 'director2', 'agent', now())")
+    _fails(
+        migrated, base + "('spend', 'pending', 'book', 'b1', 'director', 'agent', NULL, NULL, NULL)"
+    )
     with migrated.begin() as connection:
         connection.execute(
             text(
-                base + "('external_publish', 'approved', 'skill', 's1', 'director', 'ansy', now())"
+                base + "('external_publish', 'approved', 'skill', 's1', 'director', 'agent', "
+                "'ansy', 'human', now())"
             )
         )
 

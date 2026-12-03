@@ -59,6 +59,12 @@ class ApprovalKind(StrEnum):
     PROMOTION = "promotion"
 
 
+class ActorKind(StrEnum):
+    AGENT = "agent"
+    HUMAN = "human"
+    APPROVAL_SYSTEM = "approval_system"
+
+
 class ApprovalStatus(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"

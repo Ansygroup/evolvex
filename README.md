@@ -12,6 +12,7 @@ Nothing autonomous exists yet. This repository currently contains:
 - settings loaded from environment variables (`core/config`)
 - `GET /system/health` and the first registry API (see [docs/API.md](docs/API.md)): register and search sources (metadata only, nothing is downloaded), read skills and their versions, and queue research tasks (nothing runs them yet)
 - the first data model (`core/db`) with Alembic migrations (`infrastructure/migrations`): sources, knowledge items with provenance, embeddings (pgvector), skills and skill versions, benchmarks, research tasks, approvals, an append-only audit log, and the 14 agent roles
+- the policy engine (`core/policy_engine`): the skill state machine, runtime permissions per actor, and promotion gates, backed by database triggers; promotion to active is refused while the security review gate is `not_built` (see [docs/SECURITY.md](docs/SECURITY.md))
 - unit tests, plus integration tests that run when `EVOLVEX_DATABASE_URL` points at PostgreSQL with pgvector
 
 `/system/health` reports `api: ok` and reports every other component honestly: `not_configured` when no connection setting is given, `configured_unchecked` when a setting is given but nothing checks it yet, and `not_built` for parts that do not exist yet. The database is checked with a real connection: `ok` or `unreachable` (overall status `degraded`). It never reports `ok` for a service it has not checked, and never returns connection strings.
