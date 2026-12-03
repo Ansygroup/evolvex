@@ -1,2 +1,58 @@
-# evolvex
-EVOLVEX - Autonomous Knowledge Evolution System
+# EVOLVEX
+
+Autonomous Knowledge Evolution System.
+
+EVOLVEX is planned as an independent engine that researches, acquires knowledge, builds skills and improves them over time. It is designed so that no skill is promoted, and no approved change is made, without passing quality and safety gates, and so that the system never grants itself permissions. The approved architecture is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (Arabic, the owner's spec).
+
+## Status: Phase 0, skeleton only
+
+Nothing autonomous exists yet. This repository currently contains:
+
+- a Python package with a FastAPI app factory (`apps/api`)
+- settings loaded from environment variables (`core/config`)
+- one endpoint, `GET /system/health`
+- unit tests
+
+`/system/health` reports `api: ok` and reports every other component honestly: `not_configured` when no connection setting is given, `configured_unchecked` when a setting is given but nothing checks it yet, and `not_built` for parts that do not exist yet. It never reports `ok` for a service it has not checked.
+
+The research engine, knowledge processing, skill factory, evaluation and evolution layers are not built. See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Run locally
+
+Requires Python 3.12.
+
+```bash
+python3.12 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env
+uvicorn apps.api.main:app --host 127.0.0.1 --port 8000
+```
+
+Then open `http://127.0.0.1:8000/system/health`.
+
+## Checks
+
+```bash
+ruff check .
+ruff format --check .
+mypy
+pytest
+```
+
+CI runs the same checks on every pull request once `.github/workflows/ci.yml` is on `main`.
+
+## Layout
+
+The repository follows the target tree in the architecture doc (`apps/`, `core/`, `agents/`, `engines/`, `registries/`, `runtimes/`, `integrations/`, `evaluation/`, `infrastructure/`, `tests/`, `docs/`). Folders are added only when a slice puts real code in them.
+
+## Rules for this project
+
+- Free tools only, no spending.
+- Human approval is required for changing system permissions, buying books or services, and publishing data or skills externally.
+- Sources are reached only through legal means.
+- A skill's content never grants permissions; permissions come from runtime policy.
+
+## License
+
+MIT License. Copyright (c) 2026 Ansy Group. See [LICENSE](LICENSE).
