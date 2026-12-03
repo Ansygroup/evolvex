@@ -97,4 +97,36 @@ def test_offline_command_runs_each_pinned_benchmark(capsys: pytest.CaptureFixtur
     out = capsys.readouterr().out
     assert "text.slugify.core 1.0.0" in out and f"{HELDOUT} 1.0.0" in out
     assert "text.slugify@0.2.0: 33/34 passed (97.1%); failed: mixed-separators" in out
+    assert "text.slugify@0.2.0: 19/20 passed (95.0%); failed: dunder-file" in out
     assert cli.main(["nothing.here"]) == 2
+
+
+FRESH = "text.slugify.fresh"
+
+
+def test_fresh_file_is_pinned_and_shares_no_input() -> None:
+    fresh = cases.load(FRESH)
+    assert fresh.sha256 == cases.PINNED[FRESH]
+    assert (fresh.version, fresh.skill_id, len(fresh.cases)) == ("1.0.0", "text.slugify", 20)
+    earlier = {
+        case.input for key in ("text.slugify.core", HELDOUT) for case in cases.load(key).cases
+    }
+    assert not {case.input for case in fresh.cases} & earlier
+
+
+def test_changed_fresh_file_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    doc = json.loads((cases.CASES_DIR / f"{FRESH}.json").read_text(encoding="utf-8"))
+    doc["cases"][2]["expected"] = "init--py"
+    (tmp_path / f"{FRESH}.json").write_text(json.dumps(doc), encoding="utf-8")
+    monkeypatch.setattr(cases, "CASES_DIR", tmp_path)
+    with pytest.raises(cases.CaseSetError, match="pinned sha256"):
+        cases.load(FRESH)
+
+
+def test_fresh_numbers_baseline_and_candidate() -> None:
+    fresh = cases.load(FRESH)
+    baseline = runner.run(fresh, "text.slugify@0.1.0", assets.slugify_v1)
+    candidate = runner.run(fresh, "text.slugify@0.2.0", assets.slugify_v2)
+    assert (baseline.passed, baseline.total) == (1, 20)
+    assert (candidate.passed, candidate.total) == (19, 20)
+    assert [case.case_id for case in candidate.cases if not case.passed] == ["dunder-file"]

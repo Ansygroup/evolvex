@@ -8,6 +8,7 @@ CASES_DIR = Path(__file__).resolve().parent / "cases"
 PINNED: dict[str, str] = {
     "text.slugify.core": "cc46a24cb82f34f23a50014ae87271846c84c4a409d43769ea7ac48c997d70d6",
     "text.slugify.heldout": "4edc185a2b19411814e26e7a4fd86603e60113143f9c3741017d32e6dbcc4848",
+    "text.slugify.fresh": "b35e71babc444997d2fc74cc2025203360fb0a0cde355e33008d50c87fab47a4",
 }
 
 MAX_CASES = 500

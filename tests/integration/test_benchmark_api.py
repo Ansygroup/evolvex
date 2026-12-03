@@ -169,3 +169,24 @@ def test_heldout_has_its_own_fixed_baseline(client: TestClient, migrated: Engine
             text("SELECT count(*) FROM benchmark_runs WHERE is_baseline")
         ).scalar_one()
     assert (benchmarks, baselines) == (2, 2)
+
+
+def test_fresh_set_has_its_own_fixed_baseline(client: TestClient, migrated: Engine) -> None:
+    _seed(migrated)
+    human = {"requested_by": "ansy", "requested_by_kind": "human"}
+    fresh = {"benchmark_key": "text.slugify.fresh"}
+    fixed = _test(client, "0.1.0", baseline=True, **fresh, **human)
+    assert fixed.status_code == 200, fixed.text
+    assert (fixed.json()["run"]["passed"], fixed.json()["run"]["total"]) == (1, 20)
+    assert _test(client, "0.2.0", baseline=True, **fresh, **human).status_code == 409
+
+    body = _test(client, "0.2.0", **fresh).json()
+    print(
+        f"\nFRESH NUMBER: {SKILL} 0.2.0 {body['run']['passed']}/{body['run']['total']} "
+        f"vs fixed baseline 0.1.0 {body['baseline']['passed']}/{body['baseline']['total']}: "
+        f"{body['comparison']}; failed: {', '.join(body['failed_cases'])}"
+    )
+    assert (body["run"]["passed"], body["run"]["total"]) == (19, 20)
+    assert body["comparison"] == "beats"
+    assert body["failed_cases"] == ["dunder-file"]
+    assert body["case_set_sha256"] == cases.PINNED["text.slugify.fresh"]
