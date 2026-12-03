@@ -28,6 +28,7 @@ Each slice is one small pull request.
 8. Docker Compose and Dockerfiles (api, worker, Postgres with pgvector, Redis), plus a compose smoke step in CI.
    - Local stack in `docker-compose.yml` with `infrastructure/docker/Dockerfile`, checked statically by `tests/unit/test_compose.py`. The compose smoke step in CI is added by hand (the GitHub app cannot write workflow files).
 9. Minimal Next.js dashboard skeleton (health and registry list), kept small: the research loop comes before a large UI.
+   - Read-only dashboard in `apps/dashboard` (Next.js, TypeScript), first part: System health. It never writes; it talks only to the EVOLVEX API it is pointed at (default `http://127.0.0.1:8000`).
 
 After slice 9: a Phase 0 verification report against the architecture doc, before Phase 1 starts.
 

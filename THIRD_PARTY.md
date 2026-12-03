@@ -46,6 +46,25 @@ Pulled by the user's own Docker when the stack is started; no image is shipped o
 
 Dramatiq was not used (owner decision 2026-12-03, licence ambiguity).
 
+## Dashboard (slice 9, `apps/dashboard`)
+
+Exact versions pinned in `apps/dashboard/package.json`; the full tree is in `package-lock.json`.
+
+| Package | Version | Licence | Why |
+| --- | --- | --- | --- |
+| next | 16.5.0 | MIT | Web framework |
+| react, react-dom | 19.3.1 | MIT | UI library |
+| typescript | 5.9.3 | Apache-2.0 | Type checking (development only) |
+| @types/node, @types/react, @types/react-dom | 24.19.4, 19.3.3, 19.3.0 | MIT | Type definitions (development only) |
+
+Packages installed by these (from `package-lock.json`, licences as declared there): MIT, ISC, Apache-2.0, BSD-3-Clause and 0BSD, plus `caniuse-lite` (CC-BY-4.0, browser support data). Next.js lists `sharp` as an optional package (Apache-2.0; its prebuilt libvips binaries are LGPL-3.0-or-later); the dashboard turns image optimisation off and does not use it.
+
+Next.js telemetry is turned off in every script (`NEXT_TELEMETRY_DISABLED=1`). The dashboard uses system fonts only.
+
+## Design process
+
+- The dashboard's look was worked out with the unslop process by Damir Sokolovsky (@heydamir), https://github.com/heydamir/unslop, licensed CC BY 4.0. The process was followed; no text or code from it is included in this repository.
+
 ## Formats and specifications
 
 - Agent Skills specification, agentskills.io (spec repository `agentskills/agentskills`, read 2026-12-03 at commit `83021e2b`; code Apache-2.0, documentation CC-BY-4.0). The SKILL.md exporter and validator in `engines/skill_compiler/` are written from the specification's rules; no code or text was copied, and the reference validator (`skills-ref`) is not used.

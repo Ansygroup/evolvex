@@ -16,3 +16,4 @@ exported
 docs
 tests
 docker-compose.yml
+apps/dashboard
