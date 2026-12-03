@@ -16,7 +16,14 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from core.db.base import EMPTY_LIST, EMPTY_OBJECT, Base, created_at_column, uuid_pk_column
-from core.db.enums import ApprovalKind, ApprovalStatus, ResearchLevel, TaskStatus, check_in
+from core.db.enums import (
+    ActorKind,
+    ApprovalKind,
+    ApprovalStatus,
+    ResearchLevel,
+    TaskStatus,
+    check_in,
+)
 
 
 class Benchmark(Base):
@@ -100,6 +107,18 @@ class Approval(Base):
         CheckConstraint(
             "decided_by IS NULL OR decided_by <> requested_by", name="no_self_approval"
         ),
+        CheckConstraint(check_in("requested_by_kind", ActorKind), name="requested_by_kind"),
+        CheckConstraint(
+            "status NOT IN ('approved', 'rejected') OR decided_by_kind = 'human'",
+            name="human_decides",
+        ),
+        CheckConstraint(
+            "status <> 'pending' OR decided_by_kind IS NULL", name="pending_no_decider_kind"
+        ),
+        CheckConstraint(
+            "consumed_at IS NULL OR (status = 'approved' AND kind = 'promotion')",
+            name="consumed_only_approved_promotion",
+        ),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk_column()
@@ -112,8 +131,11 @@ class Approval(Base):
     payload: Mapped[dict[str, Any]] = mapped_column(server_default=EMPTY_OBJECT)
     reason: Mapped[str | None] = mapped_column(Text)
     requested_by: Mapped[str] = mapped_column(Text)
+    requested_by_kind: Mapped[str] = mapped_column(Text)
     decided_by: Mapped[str | None] = mapped_column(Text)
+    decided_by_kind: Mapped[str | None] = mapped_column(Text)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created_at_column()
 
 

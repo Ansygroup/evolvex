@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -26,7 +27,9 @@ def _fails(engine: Engine, sql: str, error: type[Exception] = IntegrityError) ->
         connection.execute(text(sql))
 
 
-def _skill_version(engine: Engine, status: str, version: str = "1.0.0") -> None:
+def _skill_version(
+    engine: Engine, add: Callable[..., uuid.UUID], status: str, version: str = "1.0.0"
+) -> None:
     with engine.begin() as connection:
         skill: uuid.UUID = connection.execute(
             text(
@@ -35,10 +38,7 @@ def _skill_version(engine: Engine, status: str, version: str = "1.0.0") -> None:
                 "ON CONFLICT (skill_id) DO UPDATE SET name = EXCLUDED.name RETURNING id"
             )
         ).scalar_one()
-        connection.execute(
-            text("INSERT INTO skill_versions (skill_id, version, status) VALUES (:s, :v, :st)"),
-            {"s": skill, "v": version, "st": status},
-        )
+        add(connection, skill, version, status)
 
 
 def test_upgrade_downgrade_upgrade(scratch_url: str) -> None:
@@ -77,8 +77,8 @@ def test_audit_log_is_append_only(migrated: Engine) -> None:
         assert connection.execute(text("SELECT count(*) FROM audit_log")).scalar_one() == 1
 
 
-def test_skill_version_rules(migrated: Engine) -> None:
-    _skill_version(migrated, "active")
+def test_skill_version_rules(migrated: Engine, add_skill_version: Callable[..., uuid.UUID]) -> None:
+    _skill_version(migrated, add_skill_version, "active")
     with migrated.connect() as connection:
         row = connection.execute(
             text("SELECT quality_score, last_evaluated_at, provenance FROM skill_versions")
@@ -87,11 +87,11 @@ def test_skill_version_rules(migrated: Engine) -> None:
     assert row.last_evaluated_at is None
     assert row.provenance == {"verified": False, "license_status": "unreviewed"}
     with pytest.raises(IntegrityError):
-        _skill_version(migrated, "active", "1.1.0")
+        _skill_version(migrated, add_skill_version, "active", "1.1.0")
     with pytest.raises(IntegrityError):
-        _skill_version(migrated, "promoted", "1.2.0")
+        _skill_version(migrated, add_skill_version, "promoted", "1.2.0")
     with pytest.raises(IntegrityError):
-        _skill_version(migrated, "candidate", "v1")
+        _skill_version(migrated, add_skill_version, "candidate", "v1")
     _fails(migrated, "INSERT INTO skills (skill_id, name, domain) VALUES ('Bad Id', 'x', 'y')")
 
 
