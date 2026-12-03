@@ -34,6 +34,16 @@ Runtime dependencies, with the licence each package declares in its published me
 
 Redis itself is a separate server, not shipped in this repository; it runs as a CI service (`redis:7`) and later in Docker Compose.
 
+## Container images (slice 8, local Docker Compose only)
+
+Pulled by the user's own Docker when the stack is started; no image is shipped or published by this repository.
+
+| Image | Licence of the main software | Note |
+| --- | --- | --- |
+| `python:3.12-slim-bookworm` | Python: PSF-2.0; Debian packages: various free licences | Base of the EVOLVEX app image |
+| `pgvector/pgvector:pg17` | PostgreSQL License (PostgreSQL and pgvector) | Same image as CI |
+| `redis:7` | Redis 7.4 and later 7.x: RSALv2 or SSPLv1 (source-available, not OSI open source); Redis 7.2 and earlier: BSD-3-Clause | Same image as CI; free to run locally. Pinning `redis:7.2` or switching to Valkey (BSD-3-Clause) is an option if an OSI licence is required |
+
 Dramatiq was not used (owner decision 2026-12-03, licence ambiguity).
 
 ## Formats and specifications

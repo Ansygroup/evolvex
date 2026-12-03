@@ -1,0 +1,99 @@
+# EVOLVEX local stack: API, worker, one-shot migrations, PostgreSQL with pgvector, Redis.
+# Local development only. Published ports bind to 127.0.0.1; Postgres and Redis are not published.
+# Requires EVOLVEX_POSTGRES_PASSWORD in .env (see .env.example); compose refuses to start without it.
+
+name: evolvex
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: infrastructure/docker/Dockerfile
+  image: evolvex-app:local
+  environment:
+    EVOLVEX_ENV: development
+    EVOLVEX_LOG_LEVEL: INFO
+    EVOLVEX_DATABASE_URL: postgresql://evolvex:${EVOLVEX_POSTGRES_PASSWORD:?set EVOLVEX_POSTGRES_PASSWORD in .env}@postgres:5432/evolvex
+    EVOLVEX_REDIS_URL: redis://redis:6379/0
+    EVOLVEX_WORKER_EAGER: "false"
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: evolvex
+      POSTGRES_DB: evolvex
+      POSTGRES_PASSWORD: ${EVOLVEX_POSTGRES_PASSWORD:?set EVOLVEX_POSTGRES_PASSWORD in .env}
+    volumes:
+      - evolvex-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evolvex -d evolvex"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - evolvex-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    <<: *app
+    command: ["uvicorn", "apps.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:${EVOLVEX_API_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json,urllib.request as u; r=json.load(u.urlopen('http://127.0.0.1:8000/system/health', timeout=3)); raise SystemExit(0 if r['status'] == 'ok' else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "apps.worker.main", "worker", "--concurrency", "1", "--loglevel", "INFO"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "celery", "-A", "apps.worker.main", "inspect", "ping", "--timeout", "5"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  evolvex-postgres:
+  evolvex-redis:
