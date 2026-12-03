@@ -1,0 +1,81 @@
+{
+  "benchmark_key": "text.slugify.core",
+  "case_set_version": "1.0.0",
+  "skill_id": "text.slugify",
+  "domain": "text",
+  "name": "Slugify: core cases",
+  "description": "Fixed cases for turning a title into a URL slug: lowercase, letters and digits kept, accents folded, every other run of characters becomes one dash, no dash at either end.",
+  "match": "exact",
+  "cases": [
+    {
+      "id": "simple-two-words",
+      "input": "Hello World",
+      "expected": "hello-world"
+    },
+    {
+      "id": "single-word",
+      "input": "hello",
+      "expected": "hello"
+    },
+    {
+      "id": "outer-spaces",
+      "input": "  Hello World  ",
+      "expected": "hello-world"
+    },
+    {
+      "id": "repeated-spaces",
+      "input": "Hello   World",
+      "expected": "hello-world"
+    },
+    {
+      "id": "punctuation",
+      "input": "Hello, World!",
+      "expected": "hello-world"
+    },
+    {
+      "id": "accented-latin",
+      "input": "Café au lait",
+      "expected": "cafe-au-lait"
+    },
+    {
+      "id": "already-slug",
+      "input": "already-a-slug",
+      "expected": "already-a-slug"
+    },
+    {
+      "id": "version-number",
+      "input": "Python 3.12 Release",
+      "expected": "python-3-12-release"
+    },
+    {
+      "id": "edge-dashes",
+      "input": "--Leading and trailing--",
+      "expected": "leading-and-trailing"
+    },
+    {
+      "id": "upper-case",
+      "input": "UPPER CASE",
+      "expected": "upper-case"
+    },
+    {
+      "id": "arabic-words",
+      "input": "مرحبا بالعالم",
+      "expected": "مرحبا-بالعالم"
+    },
+    {
+      "id": "tabs-newlines",
+      "input": "Tabs\tand\nnewlines",
+      "expected": "tabs-and-newlines"
+    },
+    {
+      "id": "empty",
+      "input": "",
+      "expected": ""
+    },
+    {
+      "id": "symbol-between",
+      "input": "a & b",
+      "expected": "a-b"
+    }
+  ]
+}
