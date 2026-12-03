@@ -6,12 +6,17 @@ from pgvector.sqlalchemy import Vector
 
 from core.db.base import EMBEDDING_DIMENSION
 from core.db.enums import (
+    ApprovalKind,
+    ApprovalStatus,
     KnowledgeType,
     LicenseStatus,
+    ResearchLevel,
     SkillStatus,
     SourceKind,
+    TaskStatus,
 )
 from core.db.models import Base, Embedding, SkillVersion
+from core.db.seeds import AGENT_ROLES
 
 VERSIONS = Path(__file__).resolve().parents[2] / "infrastructure" / "migrations" / "versions"
 
@@ -32,6 +37,11 @@ def test_all_tables_are_registered() -> None:
         "skills",
         "skill_versions",
         "audit_log",
+        "benchmarks",
+        "benchmark_runs",
+        "research_tasks",
+        "approvals",
+        "agent_roles",
     }
 
 
@@ -46,6 +56,15 @@ def test_skill_states_follow_the_architecture_doc_in_order() -> None:
         "deprecated",
         "quarantined",
     ]
+
+
+def test_human_approval_kinds() -> None:
+    assert {kind.value for kind in ApprovalKind} == {
+        "permission_change",
+        "purchase",
+        "external_publish",
+        "promotion",
+    }
 
 
 def test_new_skill_versions_start_unverified_with_zero_score() -> None:
@@ -65,11 +84,37 @@ def test_embedding_dimension_is_one_named_constant() -> None:
 
 def test_migrations_freeze_the_same_values_as_the_enums() -> None:
     first = _migration("0001_registry")
+    second = _migration("0002_governance")
     pairs = [
         (first.SKILL_STATUSES, SkillStatus),
         (first.SOURCE_KINDS, SourceKind),
         (first.LICENSE_STATUSES, LicenseStatus),
         (first.KNOWLEDGE_TYPES, KnowledgeType),
+        (second.RESEARCH_LEVELS, ResearchLevel),
+        (second.TASK_STATUSES, TaskStatus),
+        (second.APPROVAL_KINDS, ApprovalKind),
+        (second.APPROVAL_STATUSES, ApprovalStatus),
     ]
     for frozen, enum in pairs:
         assert tuple(frozen) == tuple(member.value for member in enum)
+    assert tuple(second.AGENT_ROLES) == tuple(tuple(role) for role in AGENT_ROLES)
+
+
+def test_fourteen_agent_roles_from_the_doc() -> None:
+    assert [role.id for role in AGENT_ROLES] == list(range(1, 15))
+    assert [role.name for role in AGENT_ROLES] == [
+        "Director",
+        "Gap Analyst",
+        "Domain Scout",
+        "Source Hunter",
+        "Source Auditor",
+        "Reader",
+        "Knowledge Extractor",
+        "Graph Builder",
+        "Skill Architect",
+        "Skill Builder",
+        "Capability Selector",
+        "Experimenter",
+        "Quality Guardian",
+        "Evolution Manager",
+    ]
