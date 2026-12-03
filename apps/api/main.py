@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DBAPIError
 
-from apps.api.routes import research, skills, sources, system
+from apps.api.routes import approvals, research, skills, sources, system
 from core.config import Settings, get_settings
 from core.db.engine import create_db_engine, make_session_factory
 from core.version import get_version
@@ -25,6 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(sources.router)
     app.include_router(skills.router)
     app.include_router(research.router)
+    app.include_router(approvals.router)
     return app
 
 
