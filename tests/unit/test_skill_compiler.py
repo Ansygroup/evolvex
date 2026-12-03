@@ -43,6 +43,17 @@ def test_example_benchmark_claim_matches_a_real_run() -> None:
     assert (candidate.passed, baseline.passed, candidate.total) == (14, 7, 14)
 
 
+def test_example_heldout_claim_matches_a_real_run() -> None:
+    held = cases.load("text.slugify.heldout")
+    candidate = runner.run(held, "text.slugify@0.2.0", assets.slugify_v2)
+    baseline = runner.run(held, "text.slugify@0.1.0", assets.slugify_v1)
+    claim = examples.TEXT_SLUGIFY.metadata["evolvex-benchmark-heldout"]
+    assert claim.startswith(f"text.slugify.heldout {held.version}: ")
+    score = f"{candidate.passed}/{candidate.total} vs 0.1.0 {baseline.passed}/{baseline.total}"
+    assert score in claim
+    assert f"passes {candidate.passed} of {candidate.total}" in examples.TEXT_SLUGIFY.body
+
+
 def test_export_name_maps_dots_to_hyphens() -> None:
     assert skill_md.export_name("text.slugify") == "text-slugify"
     with pytest.raises(skill_md.ExportError):

@@ -20,6 +20,7 @@ Each slice is one small pull request.
 3. Unified registry APIs (`registries/`, `apps/api`): `/sources/ingest`, `/sources/search`, `/skills/search`, `/skills/{id}`, `/research/start`, `/research/tasks`, with Pydantic schemas following the skill record in the doc.
 4. Policy engine and skill state machine (`core/policy_engine`): only the approval system can set a skill to Active; human approval for permission changes, purchases and external publishing; skill content never grants permissions; `POST /skills/{id}/promote` creates a request.
 5. Benchmark engine skeleton (`evaluation/benchmarks`): fixed baselines, run records, version comparison; `POST /skills/{id}/test`.
+   - Held-out case set `text.slugify.heldout` 1.0.0 (34 cases written from the skill's rules only, with its own fixed baseline): 0.2.0 passes 33 of 34, 0.1.0 passes 8 of 34. Run offline with `python -m evaluation.benchmarks [benchmark_key ...]`.
 6. Workers and event bus (Celery with Redis, `core/event_bus`): job lifecycle and loop guards (budget, maximum depth and iterations); `POST /evolution/cycle` stub and `GET /evolution/history`.
 7. Skill format: internal record, SKILL.md export, validator and one example skill; third-party notices.
 8. Docker Compose and Dockerfiles (api, worker, Postgres with pgvector, Redis), plus a compose smoke step in CI.

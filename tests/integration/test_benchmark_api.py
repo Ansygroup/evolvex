@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from apps.api import create_app
 from core.config import Settings
 from core.policy_engine import GateStatus, gates
+from evaluation.benchmarks import cases
 
 SKILL = "text.slugify"
 BENCH = "text.slugify.core"
@@ -135,3 +136,36 @@ def test_refusals(client: TestClient, migrated: Engine) -> None:
         logged: int = connection.execute(text("SELECT count(*) FROM audit_log")).scalar_one()
     assert runs == 0
     assert logged == 0
+
+
+def test_heldout_has_its_own_fixed_baseline(client: TestClient, migrated: Engine) -> None:
+    ids = _seed(migrated)
+    human = {"requested_by": "ansy", "requested_by_kind": "human"}
+    held = {"benchmark_key": "text.slugify.heldout"}
+    assert _test(client, "0.1.0", baseline=True, **human).status_code == 200
+    fixed = _test(client, "0.1.0", baseline=True, **held, **human)
+    assert fixed.status_code == 200, fixed.text
+    assert (fixed.json()["run"]["passed"], fixed.json()["run"]["total"]) == (8, 34)
+    assert _test(client, "0.2.0", baseline=True, **held, **human).status_code == 409
+
+    run = _test(client, "0.2.0", **held)
+    assert run.status_code == 200
+    body = run.json()
+    print(
+        f"\nHELD-OUT NUMBER: {SKILL} 0.2.0 {body['run']['passed']}/{body['run']['total']} "
+        f"vs fixed baseline 0.1.0 {body['baseline']['passed']}/{body['baseline']['total']}: "
+        f"{body['comparison']}; failed: {', '.join(body['failed_cases'])}"
+    )
+    assert (body["run"]["passed"], body["run"]["total"]) == (33, 34)
+    assert body["comparison"] == "beats"
+    assert body["failed_cases"] == ["mixed-separators"]
+    assert body["case_set_sha256"] == cases.PINNED["text.slugify.heldout"]
+
+    with Session(migrated) as session:
+        assert gates.benchmark_gate(session, ids["0.2.0"]).status is GateStatus.PASSED
+    with migrated.connect() as connection:
+        benchmarks: int = connection.execute(text("SELECT count(*) FROM benchmarks")).scalar_one()
+        baselines: int = connection.execute(
+            text("SELECT count(*) FROM benchmark_runs WHERE is_baseline")
+        ).scalar_one()
+    assert (benchmarks, baselines) == (2, 2)
