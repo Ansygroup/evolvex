@@ -90,6 +90,34 @@ class ResearchTask(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class EvolutionCycle(Base):
+    __tablename__ = "evolution_cycles"
+    __table_args__ = (
+        CheckConstraint(check_in("status", TaskStatus), name="status"),
+        CheckConstraint("max_iterations BETWEEN 1 AND 50", name="max_iterations"),
+        CheckConstraint("timeout_seconds BETWEEN 1 AND 3600", name="timeout_seconds"),
+        CheckConstraint("iterations_used BETWEEN 0 AND max_iterations", name="iterations_used"),
+        Index(
+            "uq_evolution_cycles_one_active",
+            text("(true)"),
+            unique=True,
+            postgresql_where=text("status IN ('queued', 'running')"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk_column()
+    status: Mapped[str] = mapped_column(Text, server_default=TaskStatus.QUEUED.value, index=True)
+    requested_by: Mapped[str] = mapped_column(Text)
+    max_iterations: Mapped[int] = mapped_column(Integer)
+    timeout_seconds: Mapped[int] = mapped_column(Integer)
+    iterations_used: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    budget: Mapped[dict[str, Any]] = mapped_column(server_default=EMPTY_OBJECT)
+    result: Mapped[dict[str, Any] | None] = mapped_column()
+    created_at: Mapped[datetime] = created_at_column()
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class Approval(Base):
     __tablename__ = "approvals"
     __table_args__ = (

@@ -42,6 +42,7 @@ def test_all_tables_are_registered() -> None:
         "research_tasks",
         "approvals",
         "agent_roles",
+        "evolution_cycles",
     }
 
 
