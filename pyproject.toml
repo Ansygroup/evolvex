@@ -33,6 +33,7 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["apps", "core", "engines", "evaluation", "registries"]
+exclude = ["apps/dashboard"]
 
 [tool.ruff]
 line-length = 100
