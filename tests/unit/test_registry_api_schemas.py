@@ -18,6 +18,7 @@ ROUTES = {
     ("POST", "/research/start"),
     ("GET", "/research/tasks"),
     ("POST", "/skills/{skill_id}/promote"),
+    ("POST", "/skills/{skill_id}/test"),
     ("GET", "/approvals"),
     ("POST", "/approvals/{approval_id}/decide"),
 }

@@ -1,0 +1,61 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from evaluation.benchmarks import assets, cases, runner
+
+
+def test_case_file_is_pinned() -> None:
+    case_set = cases.load("text.slugify.core")
+    assert case_set.sha256 == cases.PINNED["text.slugify.core"]
+    assert len(case_set.cases) == 14
+
+
+def test_changed_case_file_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    source = cases.CASES_DIR / "text.slugify.core.json"
+    doc = json.loads(source.read_text(encoding="utf-8"))
+    doc["cases"][0]["expected"] = "changed"
+    (tmp_path / "text.slugify.core.json").write_text(json.dumps(doc), encoding="utf-8")
+    monkeypatch.setattr(cases, "CASES_DIR", tmp_path)
+    with pytest.raises(cases.CaseSetError, match="pinned sha256"):
+        cases.load("text.slugify.core")
+
+
+def test_unknown_benchmark_is_refused() -> None:
+    with pytest.raises(cases.CaseSetError, match="unknown benchmark"):
+        cases.load("nothing.here")
+
+
+def test_first_numbers_baseline_and_candidate() -> None:
+    case_set = cases.load("text.slugify.core")
+    baseline = runner.run(case_set, "text.slugify@0.1.0", assets.slugify_v1)
+    candidate = runner.run(case_set, "text.slugify@0.2.0", assets.slugify_v2)
+    assert (baseline.passed, baseline.total) == (7, 14)
+    assert (candidate.passed, candidate.total) == (14, 14)
+    assert candidate.pass_rate > baseline.pass_rate
+
+
+def test_runner_records_errors_and_mismatches() -> None:
+    case_set = cases.load("text.slugify.core")
+
+    def broken(text: str) -> str:
+        if not text:
+            raise ValueError("empty")
+        return text
+
+    result = runner.run(case_set, "broken", broken)
+    by_id = {case.case_id: case for case in result.cases}
+    assert by_id["empty"].error == "ValueError"
+    assert by_id["punctuation"].error == "mismatch"
+    assert by_id["punctuation"].got == "Hello, World!"
+    assert result.metrics()["case_set_sha256"] == case_set.sha256
+
+
+def test_only_allowlisted_assets_run() -> None:
+    with pytest.raises(assets.AssetError):
+        assets.resolve([{"kind": "python", "entry": "os:system"}])
+    with pytest.raises(assets.AssetError):
+        assets.resolve([{"kind": "builtin", "entry": "text.slugify@9.9.9"}])
+    entry, _ = assets.resolve([{"kind": "builtin", "entry": "text.slugify@0.2.0"}])
+    assert entry == "text.slugify@0.2.0"

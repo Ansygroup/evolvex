@@ -30,7 +30,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["apps", "core", "registries"]
+packages = ["apps", "core", "evaluation", "registries"]
 
 [tool.ruff]
 line-length = 100
@@ -44,7 +44,7 @@ select = ["E", "W", "F", "I", "B", "UP", "N", "SIM", "RUF"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
-packages = ["apps", "core", "registries", "tests"]
+packages = ["apps", "core", "evaluation", "registries", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

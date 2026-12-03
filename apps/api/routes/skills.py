@@ -7,6 +7,8 @@ from core.db.enums import SkillStatus
 from core.db.models.registry import SKILL_ID_PATTERN
 from core.policy_engine import approvals
 from core.policy_engine.schemas import ApprovalOut, PromotionRequest
+from evaluation.benchmarks import service as benchmarks
+from evaluation.benchmarks.schemas import TestOutcome, TestRequest
 from registries.skills import service
 from registries.skills.schemas import SkillDetail, SkillPage
 
@@ -49,3 +51,11 @@ def promote(skill_id: SkillId, data: PromotionRequest, session: SessionDep) -> A
     except approvals.ApprovalError as error:
         raise HTTPException(status_code=error.status_code, detail=error.detail) from None
     return ApprovalOut.model_validate(approval)
+
+
+@router.post("/{skill_id}/test", response_model=TestOutcome)
+def test(skill_id: SkillId, data: TestRequest, session: SessionDep) -> TestOutcome:
+    try:
+        return benchmarks.test_version(session, skill_id, data)
+    except benchmarks.BenchmarkError as error:
+        raise HTTPException(status_code=error.status_code, detail=error.detail) from None
