@@ -38,6 +38,35 @@ class KnowledgeType(StrEnum):
     EXAMPLE = "example"
 
 
+class ResearchLevel(StrEnum):
+    DISCOVERY = "discovery"
+    DEEP = "deep"
+    GAP = "gap"
+
+
+class TaskStatus(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+
+
+class ApprovalKind(StrEnum):
+    PERMISSION_CHANGE = "permission_change"
+    PURCHASE = "purchase"
+    EXTERNAL_PUBLISH = "external_publish"
+    PROMOTION = "promotion"
+
+
+class ApprovalStatus(StrEnum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    EXPIRED = "expired"
+    CANCELLED = "cancelled"
+
+
 def check_in(column: str, values: type[StrEnum]) -> str:
     listed = ", ".join(f"'{member.value}'" for member in values)
     return f"{column} IN ({listed})"
