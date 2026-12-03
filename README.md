@@ -11,7 +11,8 @@ Nothing autonomous exists yet. This repository currently contains:
 - a Python package with a FastAPI app factory (`apps/api`)
 - settings loaded from environment variables (`core/config`)
 - one endpoint, `GET /system/health`
-- unit tests, plus integration tests that run when `EVOLVEX_DATABASE_URL` points at PostgreSQL
+- the first data model (`core/db`) with Alembic migrations (`infrastructure/migrations`): sources, knowledge items with provenance, embeddings (pgvector), skills and skill versions, and an append-only audit log
+- unit tests, plus integration tests that run when `EVOLVEX_DATABASE_URL` points at PostgreSQL with pgvector
 
 `/system/health` reports `api: ok` and reports every other component honestly: `not_configured` when no connection setting is given, `configured_unchecked` when a setting is given but nothing checks it yet, and `not_built` for parts that do not exist yet. The database is checked with a real connection: `ok` or `unreachable` (overall status `degraded`). It never reports `ok` for a service it has not checked, and never returns connection strings.
 
@@ -33,7 +34,15 @@ Then open `http://127.0.0.1:8000/system/health`.
 
 ## Database
 
-Set `EVOLVEX_DATABASE_URL` (for example `postgresql://evolvex@127.0.0.1:5432/evolvex`) and `/system/health` checks the connection. There are no tables yet; the data model comes in the next slices. Integration tests create and drop their own scratch databases, so the user in `EVOLVEX_DATABASE_URL` needs permission to create databases.
+PostgreSQL 16 or newer with the pgvector extension. Set `EVOLVEX_DATABASE_URL` (for example `postgresql://evolvex@127.0.0.1:5432/evolvex`), then:
+
+```bash
+alembic upgrade head
+```
+
+`alembic downgrade base` removes every EVOLVEX table; it leaves the `vector` extension installed. The embedding column is `vector(384)`, a placeholder size (`EMBEDDING_DIMENSION` in `core/db/base.py`) until the research engine picks a free local embedding model. The audit log rejects `UPDATE`, `DELETE` and `TRUNCATE` through a database trigger.
+
+Integration tests create and drop their own scratch databases, so the user in `EVOLVEX_DATABASE_URL` needs permission to create databases.
 
 ## Checks
 

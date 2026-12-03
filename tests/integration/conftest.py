@@ -4,10 +4,13 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from sqlalchemy import create_engine, make_url, text
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import Engine, create_engine, make_url, text
 
 from core.db.engine import sqlalchemy_url
 
+ROOT = Path(__file__).resolve().parents[2]
 ADMIN_URL = os.environ.get("EVOLVEX_DATABASE_URL", "").strip()
 
 HERE = Path(__file__).resolve().parent
@@ -38,3 +41,15 @@ def scratch_url() -> Iterator[str]:
         with admin.connect() as connection:
             connection.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
         admin.dispose()
+
+
+@pytest.fixture
+def migrated(scratch_url: str) -> Iterator[Engine]:
+    config = Config(str(ROOT / "alembic.ini"))
+    config.attributes["url"] = scratch_url
+    command.upgrade(config, "head")
+    engine = create_engine(scratch_url)
+    try:
+        yield engine
+    finally:
+        engine.dispose()
