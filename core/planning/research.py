@@ -8,10 +8,11 @@ from core.planning.schemas import MAX_DEPTH, MAX_QUEUED_TASKS, ResearchStart
 
 
 class ResearchRejectedError(Exception):
-    def __init__(self, status_code: int, detail: str) -> None:
+    def __init__(self, status_code: int, detail: str, guard: str | None = None) -> None:
         super().__init__(detail)
         self.status_code = status_code
         self.detail = detail
+        self.guard = guard
 
 
 def start(session: Session, data: ResearchStart) -> ResearchTask:
@@ -22,7 +23,7 @@ def start(session: Session, data: ResearchStart) -> ResearchTask:
             raise ResearchRejectedError(404, "parent research task not found")
         depth = parent.depth + 1
         if depth > MAX_DEPTH:
-            raise ResearchRejectedError(422, f"research depth limit is {MAX_DEPTH}")
+            raise ResearchRejectedError(422, f"research depth limit is {MAX_DEPTH}", "max_depth")
     queued = session.scalar(
         select(func.count())
         .select_from(ResearchTask)
@@ -30,7 +31,7 @@ def start(session: Session, data: ResearchStart) -> ResearchTask:
     )
     if (queued or 0) >= MAX_QUEUED_TASKS:
         raise ResearchRejectedError(
-            409, f"queue limit of {MAX_QUEUED_TASKS} research tasks reached"
+            409, f"queue limit of {MAX_QUEUED_TASKS} research tasks reached", "max_queued"
         )
     task = ResearchTask(
         parent_id=data.parent_id,
