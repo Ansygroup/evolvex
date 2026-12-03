@@ -37,9 +37,9 @@ def _seed(engine: Engine) -> dict[str, uuid.UUID]:
             ),
             {"s": SKILL},
         ).scalar_one()
-        for version in ("0.1.0", "0.2.0", "0.3.0"):
+        for version in ("0.1.0", "0.2.0", "0.3.0", "0.9.0"):
             asset = (
-                [] if version == "0.3.0" else [{"kind": "builtin", "entry": f"{SKILL}@{version}"}]
+                [] if version == "0.9.0" else [{"kind": "builtin", "entry": f"{SKILL}@{version}"}]
             )
             ids[version] = connection.execute(
                 text(
@@ -87,7 +87,7 @@ def test_first_real_number_against_the_fixed_baseline(client: TestClient, migrat
 
     with Session(migrated) as session:
         assert gates.benchmark_gate(session, ids["0.2.0"]).status is GateStatus.PASSED
-        assert gates.benchmark_gate(session, ids["0.3.0"]).status is GateStatus.FAILED
+        assert gates.benchmark_gate(session, ids["0.9.0"]).status is GateStatus.FAILED
     with migrated.connect() as connection:
         statuses: set[str] = set(
             connection.execute(text("SELECT status FROM skill_versions")).scalars()
@@ -116,7 +116,7 @@ def test_baseline_is_fixed_and_human_only(client: TestClient, migrated: Engine) 
 def test_refusals(client: TestClient, migrated: Engine) -> None:
     _seed(migrated)
     assert _test(client, "0.2.0", requested_by="evolution_manager").status_code == 403
-    assert _test(client, "0.3.0").status_code == 422
+    assert _test(client, "0.9.0").status_code == 422
     assert _test(client, "9.9.9").status_code == 404
     assert _test(client, "0.2.0", benchmark_key="nothing.here").status_code == 404
     assert (
@@ -190,3 +190,32 @@ def test_fresh_set_has_its_own_fixed_baseline(client: TestClient, migrated: Engi
     assert body["comparison"] == "beats"
     assert body["failed_cases"] == ["dunder-file"]
     assert body["case_set_sha256"] == cases.PINNED["text.slugify.fresh"]
+
+
+def test_030_against_each_fixed_baseline(client: TestClient, migrated: Engine) -> None:
+    ids = _seed(migrated)
+    human = {"requested_by": "ansy", "requested_by_kind": "human"}
+    expected = {
+        "text.slugify.core": (14, 14),
+        "text.slugify.heldout": (34, 34),
+        "text.slugify.fresh": (20, 20),
+    }
+    for key, score in expected.items():
+        fixed = _test(client, "0.1.0", baseline=True, benchmark_key=key, **human)
+        assert fixed.status_code == 200, fixed.text
+        body = _test(client, "0.3.0", benchmark_key=key).json()
+        print(
+            f"\n0.3.0 NUMBER: {key} {body['run']['passed']}/{body['run']['total']} "
+            f"vs fixed baseline 0.1.0 {body['baseline']['passed']}/{body['baseline']['total']}: "
+            f"{body['comparison']}"
+        )
+        assert (body["run"]["passed"], body["run"]["total"]) == score
+        assert body["comparison"] == "beats"
+        assert body["failed_cases"] == []
+    with Session(migrated) as session:
+        assert gates.benchmark_gate(session, ids["0.3.0"]).status is GateStatus.PASSED
+    with migrated.connect() as connection:
+        statuses: set[str] = set(
+            connection.execute(text("SELECT status FROM skill_versions")).scalars()
+        )
+    assert statuses == {"candidate"}

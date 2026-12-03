@@ -35,7 +35,7 @@ def test_committed_example_is_valid() -> None:
 
 def test_example_benchmark_claim_matches_a_real_run() -> None:
     case_set = cases.load("text.slugify.core")
-    candidate = runner.run(case_set, "text.slugify@0.2.0", assets.slugify_v2)
+    candidate = runner.run(case_set, "text.slugify@0.3.0", assets.slugify_v3)
     baseline = runner.run(case_set, "text.slugify@0.1.0", assets.slugify_v1)
     claim = examples.TEXT_SLUGIFY.metadata["evolvex-benchmark"]
     assert f"{candidate.passed}/{candidate.total}" in claim
@@ -45,13 +45,30 @@ def test_example_benchmark_claim_matches_a_real_run() -> None:
 
 def test_example_heldout_claim_matches_a_real_run() -> None:
     held = cases.load("text.slugify.heldout")
-    candidate = runner.run(held, "text.slugify@0.2.0", assets.slugify_v2)
+    candidate = runner.run(held, "text.slugify@0.3.0", assets.slugify_v3)
     baseline = runner.run(held, "text.slugify@0.1.0", assets.slugify_v1)
     claim = examples.TEXT_SLUGIFY.metadata["evolvex-benchmark-heldout"]
     assert claim.startswith(f"text.slugify.heldout {held.version}: ")
     score = f"{candidate.passed}/{candidate.total} vs 0.1.0 {baseline.passed}/{baseline.total}"
     assert score in claim
     assert f"passes {candidate.passed} of {candidate.total}" in examples.TEXT_SLUGIFY.body
+
+
+def test_example_fresh_claim_matches_a_real_run() -> None:
+    fresh = cases.load("text.slugify.fresh")
+    candidate = runner.run(fresh, "text.slugify@0.3.0", assets.slugify_v3)
+    previous = runner.run(fresh, "text.slugify@0.2.0", assets.slugify_v2)
+    baseline = runner.run(fresh, "text.slugify@0.1.0", assets.slugify_v1)
+    meta = examples.TEXT_SLUGIFY.metadata
+    assert meta["evolvex-version"] == "0.3.0"
+    assert meta["evolvex-runnable-asset"] in assets.BUILTIN
+    claim = meta["evolvex-benchmark-fresh"]
+    assert claim.startswith(f"text.slugify.fresh {fresh.version}: ")
+    score = f"{candidate.passed}/{candidate.total} vs 0.1.0 {baseline.passed}/{baseline.total}"
+    assert score in claim
+    body = examples.TEXT_SLUGIFY.body
+    assert f"this version passes {candidate.passed} of {candidate.total}; 0.1.0 passes " in body
+    assert f"0.2.0 passes {previous.passed}\nof {previous.total}" in body
 
 
 def test_export_name_maps_dots_to_hyphens() -> None:

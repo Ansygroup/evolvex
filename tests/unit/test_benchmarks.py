@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -98,6 +99,7 @@ def test_offline_command_runs_each_pinned_benchmark(capsys: pytest.CaptureFixtur
     assert "text.slugify.core 1.0.0" in out and f"{HELDOUT} 1.0.0" in out
     assert "text.slugify@0.2.0: 33/34 passed (97.1%); failed: mixed-separators" in out
     assert "text.slugify@0.2.0: 19/20 passed (95.0%); failed: dunder-file" in out
+    assert "text.slugify@0.3.0: 20/20 passed (100.0%); failed: none" in out
     assert cli.main(["nothing.here"]) == 2
 
 
@@ -130,3 +132,30 @@ def test_fresh_numbers_baseline_and_candidate() -> None:
     assert (baseline.passed, baseline.total) == (1, 20)
     assert (candidate.passed, candidate.total) == (19, 20)
     assert [case.case_id for case in candidate.cases if not case.passed] == ["dunder-file"]
+
+
+PINS_BEFORE_030 = {
+    "text.slugify.core": "cc46a24cb82f34f23a50014ae87271846c84c4a409d43769ea7ac48c997d70d6",
+    "text.slugify.heldout": "4edc185a2b19411814e26e7a4fd86603e60113143f9c3741017d32e6dbcc4848",
+    "text.slugify.fresh": "b35e71babc444997d2fc74cc2025203360fb0a0cde355e33008d50c87fab47a4",
+}
+
+
+def test_030_changed_no_case_file() -> None:
+    assert cases.PINNED == PINS_BEFORE_030
+    for key, digest in PINS_BEFORE_030.items():
+        assert hashlib.sha256((cases.CASES_DIR / f"{key}.json").read_bytes()).hexdigest() == digest
+
+
+def test_030_numbers_on_every_set() -> None:
+    expected = {"text.slugify.core": 14, HELDOUT: 34, FRESH: 20}
+    for key, total in expected.items():
+        case_set = cases.load(key)
+        result = runner.run(case_set, "text.slugify@0.3.0", assets.slugify_v3)
+        assert (result.passed, result.total) == (total, total), key
+
+
+def test_020_is_unchanged_by_030() -> None:
+    assert assets.BUILTIN["text.slugify@0.2.0"] is assets.slugify_v2
+    assert assets.slugify_v2("a - _ . b") == "a---b"
+    assert assets.slugify_v3("a - _ . b") == "a-b"

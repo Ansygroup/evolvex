@@ -22,6 +22,7 @@ Each slice is one small pull request.
 5. Benchmark engine skeleton (`evaluation/benchmarks`): fixed baselines, run records, version comparison; `POST /skills/{id}/test`.
    - Held-out case set `text.slugify.heldout` 1.0.0 (34 cases written from the skill's rules only, with its own fixed baseline): 0.2.0 passes 33 of 34, 0.1.0 passes 8 of 34. Run offline with `python -m evaluation.benchmarks [benchmark_key ...]`.
    - Fresh case set `text.slugify.fresh` 1.0.0 (20 cases written from the rules only, after the held-out run and before any fix, with its own fixed baseline): 0.2.0 passes 19 of 20, 0.1.0 passes 1 of 20.
+   - `text.slugify` 0.3.0 fixes the separator bug both sets found (any run of non-letters, underscores included, becomes one `-`): 14 of 14 core, 34 of 34 held-out, 20 of 20 fresh. The fresh set was written before the fix, so 20 of 20 is the fair score; the held-out set had already seen the bug.
 6. Workers and event bus (Celery with Redis, `core/event_bus`): job lifecycle and loop guards (budget, maximum depth and iterations); `POST /evolution/cycle` stub and `GET /evolution/history`.
 7. Skill format: internal record, SKILL.md export, validator and one example skill; third-party notices.
 8. Docker Compose and Dockerfiles (api, worker, Postgres with pgvector, Redis), plus a compose smoke step in CI.

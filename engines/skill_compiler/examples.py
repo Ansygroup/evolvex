@@ -38,13 +38,17 @@ Turn a title or a short phrase into a URL slug.
 ## Evidence
 
 Benchmark `text.slugify.core` 1.0.0 (14 fixed cases): this version passes 14 of 14; the fixed
-baseline 0.1.0 passes 7 of 14. The cases were written together with this version, so the score
-shows the rules are followed, not how the skill does on independent data.
+baseline 0.1.0 passes 7 of 14. The cases were written together with 0.2.0, so the score shows
+the rules are followed, not how the skill does on independent data.
 
-Benchmark `text.slugify.heldout` 1.0.0 (34 cases written from the rules above only, without
-reading or running this version): this version passes 33 of 34; 0.1.0 passes 8 of 34. The
-failure: an underscore next to another separator gives several dashes (`a - _ . b` gives
-`a---b`), which breaks rule 4. A fix belongs in a later version.
+Benchmark `text.slugify.heldout` 1.0.0 (34 cases written from the rules above only): this
+version passes 34 of 34; 0.1.0 passes 8 of 34. This set found the bug 0.3.0 fixes (in 0.2.0 an
+underscore next to another separator gave several dashes), so it is no longer independent of
+this version.
+
+Benchmark `text.slugify.fresh` 1.0.0 (20 cases written from the rules only, after the held-out
+run and before this fix): this version passes 20 of 20; 0.1.0 passes 1 of 20; 0.2.0 passes 19
+of 20. This is the fair score for this version.
 """
 
 TEXT_SLUGIFY = SkillDocument(
@@ -58,14 +62,18 @@ TEXT_SLUGIFY = SkillDocument(
     license="MIT",
     metadata={
         "evolvex-skill-id": "text.slugify",
-        "evolvex-version": "0.2.0",
-        "evolvex-runnable-asset": "text.slugify@0.2.0",
+        "evolvex-version": "0.3.0",
+        "evolvex-runnable-asset": "text.slugify@0.3.0",
         "evolvex-benchmark": (
             "text.slugify.core 1.0.0: 14/14 vs fixed baseline 0.1.0 7/14 (own cases, not held-out)"
         ),
         "evolvex-benchmark-heldout": (
-            "text.slugify.heldout 1.0.0: 33/34 vs 0.1.0 8/34 "
-            "(held-out, written from the rules only)"
+            "text.slugify.heldout 1.0.0: 34/34 vs 0.1.0 8/34 "
+            "(written from the rules only; it found the bug this version fixes)"
+        ),
+        "evolvex-benchmark-fresh": (
+            "text.slugify.fresh 1.0.0: 20/20 vs 0.1.0 1/20 "
+            "(written from the rules only, before this fix)"
         ),
     },
 )
